@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lời Xin Lỗi Chân Thành</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Arial", sans-serif;
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .container {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .story-stage {
+        text-align: center;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 1s ease;
+        position: absolute;
+        width: 100%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .story-stage.active {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+
+      .sticker {
+        width: 200px;
+        height: 200px;
+        margin: 0 auto 20px;
+        animation: bounce 2s infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 90px;
+        overflow: hidden;
+      }
+
+      .sticker img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-10px);
+        }
+        60% {
+          transform: translateY(-5px);
+        }
+      }
+
+      .story-text {
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 20px;
+      }
+
+      .phone-animation {
+        display: inline-block;
+        background: #333;
+        padding: 20px;
+        border-radius: 20px;
+        margin: 20px;
+        animation: phoneVibrate 0.5s ease-in-out infinite;
+        font-size: 30px;
+      }
+
+      @keyframes phoneVibrate {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-2px);
+        }
+        75% {
+          transform: translateX(2px);
+        }
+      }
+
+      .letter-container {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        transform: scale(0.8);
+        opacity: 0;
+        transition: all 1s ease;
+        position: relative;
+        z-index: 10;
+      }
+
+      .letter-container.show {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      .letter-title {
+        color: #333;
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .letter-content {
+        color: #555;
+        line-height: 1.7;
+        font-size: 1rem;
+        text-align: left;
+      }
+
+      .buttons-container {
+        display: flex;
+        gap: 30px;
+        justify-content: center;
+        margin-top: 30px;
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+
+      .buttons-container.show {
+        opacity: 1;
+      }
+
+      .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        min-width: 140px;
+      }
+
+      .btn-forgive {
+        background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+      }
+
+      .btn-forgive:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+      }
+
+      .btn-no-forgive {
+        background: linear-gradient(45deg, #fa709a 0%, #fee140 100%);
+        color: white;
+        cursor: default; /* Thay đổi cursor thành default để không hiển thị pointer */
+        position: relative;
+      }
+
+      .btn-no-forgive:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(250, 112, 154, 0.4);
+        animation: shake 0.5s ease-in-out;
+      }
+
+      /* Thêm hiệu ứng để button trông như không thể click */
+      .btn-no-forgive::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        pointer-events: none; /* Ngăn không cho click */
+        border-radius: 50px;
+      }
+
+      .pleading-sticker {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 150px;
+        height: 150px;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        animation: pleadingBounce 1s ease-in-out infinite;
+        pointer-events: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 60px;
+        overflow: hidden;
+      }
+
+      .pleading-sticker img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .pleading-sticker.show {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .happy-sticker {
+        position: fixed;
+        top: 30%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 150px;
+        height: 150px;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        animation: happyBounce 1s ease-in-out infinite;
+        pointer-events: none;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 60px;
+        overflow: hidden;
+      }
+
+      .happy-sticker img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .happy-sticker.show {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      @keyframes pleadingBounce {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        25% {
+          transform: translate(-50%, -50%) scale(1.1) rotate(-5deg);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.05);
+        }
+        75% {
+          transform: translate(-50%, -50%) scale(1.1) rotate(5deg);
+        }
+      }
+
+      @keyframes happyBounce {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        25% {
+          transform: translate(-50%, -50%) scale(1.15) rotate(-10deg);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+        75% {
+          transform: translate(-50%, -50%) scale(1.15) rotate(10deg);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0) translateY(-3px);
+        }
+        25% {
+          transform: translateX(-5px) translateY(-3px);
+        }
+        75% {
+          transform: translateX(5px) translateY(-3px);
+        }
+      }
+
+      .result-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s ease;
+        z-index: 2000;
+      }
+
+      .result-container.show {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .result-sticker {
+        width: 250px;
+        height: 250px;
+        margin-bottom: 30px;
+        animation: resultPulse 1.5s ease-in-out infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 120px;
+      }
+
+      @keyframes resultPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .result-text {
+        color: white;
+        font-size: 2rem;
+        text-align: center;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        max-width: 80%;
+      }
+
+      .floating-hearts {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 100;
+      }
+
+      .heart {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        animation: floatUp 3s ease-in-out forwards;
+        opacity: 0;
+        border-radius: 10px;
+        background: #ff4d4d;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 24px;
+      }
+
+      .heart::before,
+      .heart::after {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: inherit;
+        border-radius: inherit;
+      }
+
+      .heart::before {
+        top: -50%;
+        left: 0;
+      }
+
+      .heart::after {
+        top: 0;
+        right: -50%;
+      }
+
+      @keyframes floatUp {
+        0% {
+          opacity: 1;
+          transform: translateY(0) rotate(0deg);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-100vh) rotate(360deg);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .container {
+          padding: 15px;
+        }
+
+        .sticker {
+          width: 150px;
+          height: 150px;
+          font-size: 60px;
+        }
+
+        .story-text {
+          font-size: 1.2rem;
+          padding: 0 10px;
+        }
+
+        .letter-container {
+          padding: 25px 20px;
+        }
+
+        .letter-title {
+          font-size: 1.5rem;
+        }
+
+        .letter-content {
+          font-size: 0.95rem;
+          line-height: 1.6;
+        }
+
+        .buttons-container {
+          flex-direction: column;
+          gap: 15px;
+          align-items: center;
+        }
+
+        .btn {
+          width: 100%;
+          max-width: 250px;
+          padding: 14px 20px;
+          font-size: 1rem;
+        }
+
+        .pleading-sticker,
+        .happy-sticker {
+          width: 120px;
+          height: 120px;
+          font-size: 50px;
+        }
+
+        .result-sticker {
+          width: 180px;
+          height: 180px;
+          font-size: 90px;
+        }
+
+        .result-text {
+          font-size: 1.5rem;
+          padding: 0 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .sticker {
+          width: 120px;
+          height: 120px;
+          font-size: 50px;
+        }
+
+        .story-text {
+          font-size: 1.1rem;
+        }
+
+        .letter-container {
+          padding: 20px 15px;
+        }
+
+        .letter-title {
+          font-size: 1.3rem;
+        }
+
+        .letter-content {
+          font-size: 0.9rem;
+        }
+
+        .pleading-sticker,
+        .happy-sticker {
+          width: 100px;
+          height: 100px;
+          font-size: 40px;
+        }
+
+        .result-text {
+          font-size: 1.3rem;
+        }
+      }
+
+      /* iPad và tablet */
+      @media (min-width: 768px) and (max-width: 1024px) {
+        .letter-container {
+          max-width: 700px;
+          padding: 35px;
+        }
+
+        .letter-title {
+          font-size: 1.9rem;
+        }
+
+        .letter-content {
+          font-size: 1.05rem;
+        }
+
+        .btn {
+          padding: 13px 28px;
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Giai đoạn 1: Đang nhắn tin -->
+      <div class="story-stage" id="stage1">
+        <div class="sticker"><img src="1.png" alt="Happy sticker" /></div>
+        <div class="story-text">Vũ đang nhắn tin vui vẻ với Tiền...</div>
+        <div class="phone-animation">📱</div>
+      </div>
+
+      <!-- Giai đoạn 2: Ngủ quên -->
+      <div class="story-stage" id="stage2">
+        <div class="sticker"><img src="3.png" alt="Sleep sticker" /></div>
+        <div class="story-text">Nhưng rồi Vũ ngủ quên mất...</div>
+      </div>
+
+      <!-- Giai đoạn 3: Thức dậy muộn -->
+      <div class="story-stage" id="stage3">
+        <div class="sticker"><img src="2.png" alt="Wake up sticker" /></div>
+        <div class="story-text">Khi tỉnh dậy, Vũ thấy đã quá muộn...</div>
+      </div>
+
+      <!-- Giai đoạn 4: Buồn và khóc -->
+      <div class="story-stage" id="stage4">
+        <div class="sticker"><img src="4.png" alt="Sad sticker" /></div>
+        <div class="story-text">Vũ cảm thấy rất buồn và hối hận...</div>
+      </div>
+
+      <!-- Giai đoạn 5: Lá thư xin lỗi -->
+      <div class="story-stage" id="stage5">
+        <div class="sticker"><img src="5.png" alt="Letter sticker" /></div>
+        <div class="story-text">
+          Vũ quyết định viết lá thư này gửi đến Tiền...
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticker buồn khi hover button "Không tha lỗi" -->
+    <div class="pleading-sticker" id="pleadingSticker">
+      <img src="6_nn.png" alt="Pleading sticker" />
+    </div>
+
+    <!-- Sticker vui khi hover button "Tha lỗi" -->
+    <div class="happy-sticker" id="happySticker">
+      <img src="7.png" alt="Happy sticker" />
+    </div>
+
+    <!-- Kết quả -->
+    <div class="result-container" id="result">
+      <div class="result-sticker" id="resultSticker">❤️</div>
+      <div class="result-text" id="resultText">
+        Cảm ơn em đã tha lỗi cho anh!
+      </div>
+    </div>
+
+    <!-- Trái tim bay -->
+    <div class="floating-hearts" id="hearts"></div>
+
+    <script>
+      let currentStage = 0;
+      const stages = ["stage1", "stage2", "stage3", "stage4", "stage5"];
+
+      // Bắt đầu câu chuyện
+      function startStory() {
+        showStage(currentStage);
+      }
+
+      function showStage(index) {
+        // Ẩn tất cả stages
+        stages.forEach((stage, i) => {
+          const element = document.getElementById(stage);
+          if (element) {
+            element.classList.remove("active");
+          }
+        });
+
+        if (index < stages.length) {
+          // Hiện stage hiện tại
+          setTimeout(() => {
+            const currentElement = document.getElementById(stages[index]);
+            if (currentElement) {
+              currentElement.classList.add("active");
+            }
+          }, 500);
+
+          // Chuyển sang stage tiếp theo
+          setTimeout(() => {
+            currentStage++;
+            if (currentStage < stages.length) {
+              showStage(currentStage);
+            } else {
+              showLetter();
+            }
+          }, 3000);
+        }
+      }
+
+      function showLetter() {
+        // Ẩn tất cả stages
+        stages.forEach((stage) => {
+          const element = document.getElementById(stage);
+          if (element) {
+            element.classList.remove("active");
+          }
+        });
+
+        // Hiện lá thư ở giữa màn hình
+        setTimeout(() => {
+          const container = document.querySelector(".container");
+          if (container) {
+            container.innerHTML =
+              '<div class="letter-container" id="letter"><h2 class="letter-title">💌 Điều ước trước giáng sinh 💌</h2><div class="letter-content"><p><strong>Chào Tiền,</strong></p><br><p>Vũ biết là mình đã bốn lần ngủ quên trong các cuộc trò chuyện của hai đứa mình. Vũ không có lí do chính đáng nào để bào chữa cho sự vô tâm này, bên trong Vũ cũng thấy buồn nếu mình là người bị bỏ lại trong đoạn hội thoại.</p><br><p>Tiền là người con gái đẹp nhất trong lòng Vũ (tất nhiên là ngoại trừ mẹ và những người thân của Vũ rồi) từ trước đến giờ. Đối với Vũ thì có chút khác biệt giữa cái đẹp trong mắt và cái đẹp trong lòng, người đẹp qua cái nhìn thì lúc nào cũng có thể thay đổi. Nhưng với trong lòng thì sẽ rất khó hoặc thậm chí không có chút khác biệt nào so với lúc ban đầu. Đúng là không có lí do nào rõ ràng cho việc vì sao Vũ lại cảm mến Tiền, nhưng chắc bây giờ thì có cả chục lí do để Vũ có thể nói là mình thích hoặc thích rất nhiều ở Tiền.</p><br><p>Vũ thành thật xin lỗi Tiền vì hành động vô tâm đó của mình, Vũ sẽ không hứa trước điều gì nhưng sẽ cố gắng một lần nữa để điều Vũ mang đến là tích cực, ấm áp, và có thể là một người lắng nghe chia sẻ của Tiền về những điều trong cuộc sống của mình.</p><br><p>Vì sao Vũ lại đặt tiêu đề là "Điều ước trước giáng sinh" là bởi Vũ ước giáng sinh năm nay sẽ không phải một mình nhìn các cặp đôi khác đi chơi, cảm giác lủi thủi một mình cũng buồn lắm. Vũ có nghe ông già Noel rồi nhưng chưa thấy ai gọi bà già Noel bao giờ, nếu có thể thì Vũ ước người đó là Tiền... Bởi vì cũng giống như ông thì bà là người thực hiện điều ước mà.</p><br><p style="text-align: right;"><strong>Lưu Hoài Vũ</strong></p><p style="text-align: right;"><em>Một người bạn học cấp 3 của người lạc quan</em></p></div><div class="buttons-container" id="buttons"><button class="btn btn-forgive" id="forgiveBtn">Tha lỗi 💕</button><button class="btn btn-no-forgive" id="noForgiveBtn">Không tha lỗi! 😤</button></div></div>';
+
+            const letterElement = document.getElementById("letter");
+            if (letterElement) {
+              letterElement.classList.add("show");
+            }
+
+            // Hiện buttons sau 1 giây
+            setTimeout(() => {
+              const buttonsElement = document.getElementById("buttons");
+              if (buttonsElement) {
+                buttonsElement.classList.add("show");
+              }
+
+              // Thêm event listeners cho nút "Tha lỗi"
+              const forgiveBtn = document.getElementById("forgiveBtn");
+              if (forgiveBtn) {
+                forgiveBtn.addEventListener("mouseover", function () {
+                  const happySticker = document.getElementById("happySticker");
+                  if (happySticker) {
+                    happySticker.classList.add("show");
+                  }
+                });
+
+                forgiveBtn.addEventListener("mouseout", function () {
+                  const happySticker = document.getElementById("happySticker");
+                  if (happySticker) {
+                    happySticker.classList.remove("show");
+                  }
+                });
+
+                forgiveBtn.addEventListener("click", function () {
+                  forgive();
+                });
+              }
+
+              // Thêm event listeners cho nút "Không tha lỗi" - CHỈ HOVER, KHÔNG CLICK
+              const noForgiveBtn = document.getElementById("noForgiveBtn");
+              if (noForgiveBtn) {
+                noForgiveBtn.addEventListener("mouseover", function () {
+                  const pleadingSticker =
+                    document.getElementById("pleadingSticker");
+                  if (pleadingSticker) {
+                    pleadingSticker.classList.add("show");
+                  }
+                });
+
+                noForgiveBtn.addEventListener("mouseout", function () {
+                  const pleadingSticker =
+                    document.getElementById("pleadingSticker");
+                  if (pleadingSticker) {
+                    pleadingSticker.classList.remove("show");
+                  }
+                });
+
+                // KHÔNG THÊM EVENT LISTENER CHO CLICK - Button sẽ không có tác dụng khi click
+                // noForgiveBtn.addEventListener("click", function () {
+                //   noForgive();
+                // });
+              }
+            }, 1000);
+          }
+        }, 500);
+      }
+
+      function forgive() {
+        const resultSticker = document.getElementById("resultSticker");
+        if (resultSticker) {
+          resultSticker.innerHTML = "❤️";
+        }
+
+        showResult("Cảm ơn Tiền đã tha lỗi cho Vũ!!!!💕", true);
+      }
+
+      function noForgive() {
+        const resultSticker = document.getElementById("resultSticker");
+        if (resultSticker) {
+          resultSticker.innerHTML = "😢";
+        }
+
+        showResult("Tiền đừng như vậy mà...", false);
+      }
+
+      function showResult(text, isHappy) {
+        const resultText = document.getElementById("resultText");
+        if (resultText) {
+          resultText.innerHTML = text;
+        }
+
+        const result = document.getElementById("result");
+        if (result) {
+          result.classList.add("show");
+        }
+
+        if (isHappy) {
+          createHearts();
+          // Thay đổi background thành màu vui
+          document.body.style.background =
+            "linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)";
+        }
+      }
+
+      function createHearts() {
+        const heartsContainer = document.getElementById("hearts");
+        if (!heartsContainer) return;
+
+        const interval = setInterval(() => {
+          const heart = document.createElement("div");
+          heart.className = "heart";
+          heart.innerHTML = "❤️";
+          heart.style.left = Math.random() * 100 + "%";
+          heart.style.animationDelay = Math.random() * 2 + "s";
+          heartsContainer.appendChild(heart);
+
+          // Xóa heart sau khi animation hoàn thành
+          setTimeout(() => {
+            if (heart.parentNode === heartsContainer) {
+              heartsContainer.removeChild(heart);
+            }
+          }, 3000);
+        }, 300);
+
+        // Dừng tạo trái tim sau 5 giây
+        setTimeout(() => {
+          clearInterval(interval);
+        }, 5000);
+      }
+
+      // Bắt đầu khi trang load
+      window.addEventListener("load", () => {
+        setTimeout(startStory, 1000);
+      });
+    </script>
+  </body>
+</html>
